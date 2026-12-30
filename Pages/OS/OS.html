@@ -449,35 +449,6 @@
     .settingsbutton:active {
       transform: scale(0.98);
     }
-    /* ===== TOAST NOTIFICATION ADJUSTMENT ===== */
-    /* Reduced display time for toasts */
-    .toast {
-      width: 280px;
-      background: rgba(25, 25, 25, 0.65);
-      backdrop-filter: blur(20px);
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.15);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
-      overflow: hidden;
-      cursor: pointer;
-      animation: slideIn 0.3s ease;
-    }
-
-    .toast-content {
-      padding: 14px;
-      font-size: 14px;
-      color: #fff;
-    }
-
-    .toast-bar {
-      height: 4px;
-      width: 100%;
-    }
-
-    @keyframes slideIn {
-      from { transform: translateX(-120%); }
-      to { transform: translateX(0); }
-    }
   </style>
 
 
@@ -833,9 +804,9 @@ function closeWin(btn, e) {
 // ===== APPS (PASTE LINKS HERE) =====
 const appHTML = {
   "Chat": "https://thatoneguy-67.github.io/Snoopy-s-Chat/",
-  "Soundboard": "https://thatoneguy-67.github.io/ThatOneGuys-Soundboard/",
-  "Games": "https://thatoneguy-67.github.io/Games/",
-  "Browser": "https://www.google.com",
+  "Soundboard": "https://thatoneguy-67.github.io/Snoopys-Hub/Tools/Soundboard.html",
+  "Games": "https://thatoneguy-67.github.io/Snoopys-Hub/Games.html",
+  "Browser": "https://thatoneguy-67.github.io/web/",
   "Notes": "https://thatoneguy-67.github.io/Notes/",
 };
 
@@ -900,14 +871,6 @@ function launchSettings(){
     <h2 style="margin-top:0;margin-bottom:20px;text-align:center;">Settings</h2>
 
     <div class="setting">
-      <span>Notifications</span>
-      <label class="switch"><input type="checkbox" id="notifToggle"><span class="slider"></span></label>
-    </div>
-    <div class="setting">
-      <span>Sound Effects</span>
-      <label class="switch"><input type="checkbox" id="soundToggle"><span class="slider"></span></label>
-    </div>
-    <div class="setting">
       <span>Cloak Mode</span>
       <label class="switch"><input type="checkbox" id="cloakToggle"><span class="slider"></span></label>
     </div>
@@ -922,6 +885,7 @@ function launchSettings(){
 
     <button id="saveSettingsBtn" class="settingsbutton" style="margin-top:20px;">Save Settings</button>
     <button id="restoreDefaultsBtn" class="settingsbutton" style="margin-top:10px;background:rgba(120,40,40,0.5);">Restore Defaults</button>
+    <p id="settingsStatus" role="status"></p>
   `;
   win.appendChild(content);
   document.body.appendChild(win);
@@ -935,18 +899,15 @@ function launchSettings(){
 
   // ===== ELEMENTS =====
   const accentPicker = content.querySelector("#accentPicker");
-  const notifToggle = content.querySelector("#notifToggle");
-  const soundToggle = content.querySelector("#soundToggle");
   const cloakToggle = content.querySelector("#cloakToggle");
   const darkModeToggle = content.querySelector("#darkModeToggle");
   const saveBtn = content.querySelector("#saveSettingsBtn");
   const restoreBtn = content.querySelector("#restoreDefaultsBtn");
+  const settingsStatus = content.querySelector("#settingsStatus");
 
   // Load saved
   accentPicker.value = localStorage.getItem("accent")||"#4da3ff";
   document.documentElement.style.setProperty("--accent", accentPicker.value);
-  notifToggle.checked = JSON.parse(localStorage.getItem("notifications")??true);
-  soundToggle.checked = JSON.parse(localStorage.getItem("sounds")??true);
   cloakToggle.checked = JSON.parse(localStorage.getItem("cloak")??false);
   darkModeToggle.checked = JSON.parse(localStorage.getItem("darkMode")??false);
 
@@ -956,8 +917,6 @@ function launchSettings(){
   // ===== SAVE SETTINGS =====
   saveBtn.addEventListener("click",()=>{
     localStorage.setItem("accent",accentPicker.value);
-    localStorage.setItem("notifications",notifToggle.checked);
-    localStorage.setItem("sounds",soundToggle.checked);
     localStorage.setItem("cloak",cloakToggle.checked);
     localStorage.setItem("darkMode",darkModeToggle.checked);
 
@@ -965,7 +924,7 @@ function launchSettings(){
     document.body.style.backgroundColor=darkModeToggle.checked?"#181818":"#ffffff";
     document.body.style.color=darkModeToggle.checked?"#eee":"#000";
 
-    notify("Settings saved!");
+    settingsStatus.textContent = "Settings saved.";
 
     // Cloak
     if(cloakToggle.checked){
@@ -979,8 +938,6 @@ function launchSettings(){
   restoreBtn.addEventListener("click",()=>{
     const defaultAccent="#4da3ff";
     accentPicker.value=defaultAccent;
-    notifToggle.checked=true;
-    soundToggle.checked=true;
     cloakToggle.checked=false;
     darkModeToggle.checked=false;
 
@@ -989,68 +946,11 @@ function launchSettings(){
     document.body.style.color="#eee";
 
     localStorage.setItem("accent",defaultAccent);
-    localStorage.setItem("notifications",true);
-    localStorage.setItem("sounds",true);
     localStorage.setItem("cloak",false);
     localStorage.setItem("darkMode",false);
 
-    notify("Settings restored to defaults!");
+    settingsStatus.textContent = "Settings restored to defaults.";
   });
-}
-
-
-// ===== NOTIFICATIONS =====
-function notify(text, duration = 4000) {
-  // Only show notifications if enabled in settings
-  const enabled = JSON.parse(localStorage.getItem("notifications") ?? true);
-  if (!enabled) return;
-
-  // Create toast
-  const toast = document.createElement("div");
-  toast.className = "toast glass"; // glass styling
-
-  // Content + timer bar
-  toast.innerHTML = `
-    <div class="toast-content">${text}</div>
-    <div class="toast-bar"></div>
-  `;
-
-  // Click to dismiss
-  toast.onclick = () => toast.remove();
-
-  // Append to toast container (create if doesn't exist)
-  let container = document.getElementById("toast-container");
-  if (!container) {
-    container = document.createElement("div");
-    container.id = "toast-container";
-    container.style.position = "fixed";
-    container.style.bottom = "20px";
-    container.style.left = "20px";
-    container.style.display = "flex";
-    container.style.flexDirection = "column";
-    container.style.gap = "12px";
-    container.style.zIndex = "9999";
-    document.body.appendChild(container);
-  }
-  container.appendChild(toast);
-
-  // Play sound if enabled
-  const soundEnabled = JSON.parse(localStorage.getItem("sounds") ?? true);
-  if (soundEnabled) {
-    const sound = new Audio("data:audio/wav;base64,UklGRhIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQcAAAAA");
-    sound.play();
-  }
-
-  // Animate timer bar
-  const bar = toast.querySelector(".toast-bar");
-  bar.style.height = "4px";
-  bar.style.background = getComputedStyle(document.documentElement).getPropertyValue("--accent") || "#4da3ff";
-  bar.style.width = "100%";
-  bar.style.transition = `width ${duration}ms linear`;
-  requestAnimationFrame(() => bar.style.width = "0%");
-
-  // Auto-remove after duration
-  setTimeout(() => toast.remove(), duration);
 }
 </script>
 

@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Snoopys Hub</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
         <script>
             // Apply theme BEFORE page renders
             (function() {
@@ -19,152 +20,13 @@
     </head>
 
     <body class="body">
-        <script type="module" src="notification-helper.js"></script>
-
         <canvas id="theme-bg"></canvas>
 
-
-                <!-- ANNOUNCEMENT BANNER -->
-        <div id="announcementBanner" class="hidden" style="position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(67, 67, 67, 0.95),rgba(67,67,67,0.95));padding:16px 12px 12px 12px;text-align:center;z-index:9999;cursor:pointer;box-shadow:0 4px 20px rgba(77,163,255,0.4);">
-            <span class="bell">🔔</span><span id="announcementText" style="font-weight:bold;color:#fff;font-size:20px;text-shadow:0 1px 2px rgba(0,0,0,0.3);"></span>
-            <a id="announcementButton" class="hidden" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:8px 10px 0;padding:8px 14px;border-radius:6px;background:#4da3ff;color:#fff;font-weight:bold;text-decoration:none;"></a>
-            <span style="margin-left:15px;color:rgba(255,255,255,0.8);font-size:13px;">(click to dismiss)</span>
-        </div>
-        <style>
-            #announcementBanner {
-            animation: pulse 1.2s infinite;
-            box-shadow: 0 4px 24px 0 rgba(255,0,0,0.25), 0 1.5px 0 0 #fff;
-            border-bottom: 4px solid #fff;
-            }
-            @keyframes pulse {
-            0% { filter: brightness(1); }
-            50% { filter: brightness(1.25) drop-shadow(0 0 12px #fff); }
-            100% { filter: brightness(1); }
-            }
-            #announcementBanner .bell {
-            animation: ring 1.2s infinite;
-            display: inline-block;
-            margin-right: 10px;
-            font-size: 22px;
-            vertical-align: middle;
-            }
-            @keyframes ring {
-            0% { transform: rotate(0); }
-            20% { transform: rotate(-15deg); }
-            40% { transform: rotate(10deg); }
-            60% { transform: rotate(-10deg); }
-            80% { transform: rotate(5deg); }
-            100% { transform: rotate(0); }
-            }
-            #announcementText {
-            font-size: 20px !important;
-            letter-spacing: 0.5px;
-            }
-        </style>
-        <script>
-            function renderAnnouncement(data) {
-                const banner = document.getElementById('announcementBanner');
-                const text = document.getElementById('announcementText');
-                const button = document.getElementById('announcementButton');
-                if (!banner || !text || !button) return;
-
-                if (!data || !data.title || !data.text) {
-                    banner.classList.add('hidden');
-                    return;
-                }
-
-                text.innerText = data.title + ': ' + data.text;
-                banner.classList.remove('hidden');
-                banner.onclick = () => banner.classList.add('hidden');
-
-                try {
-                    const url = new URL(data.buttonUrl);
-                    if (['http:', 'https:'].includes(url.protocol)) {
-                        button.href = url.href;
-                        button.innerText = data.buttonText || 'Open link';
-                        button.classList.remove('hidden');
-                        button.onclick = event => event.stopPropagation();
-                        return;
-                    }
-                } catch (e) {
-                    // Hide the link button when no valid URL was provided.
-                }
-                button.removeAttribute('href');
-                button.classList.add('hidden');
-            }
-
-            // Load announcement on page load
-            (async function() {
-                try {
-                    const { getFirestore, doc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
-                    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
-                    
-                    const firebaseConfig = {
-                        apiKey: "AIzaSyA2qokCt--RrebnKxF7qfn5pHW5_R27SkM",
-                        authDomain: "snoopys-hub.firebaseapp.com",
-                        projectId: "snoopys-hub",
-                        storageBucket: "snoopys-hub.appspot.com",
-                        messagingSenderId: "711107016273",
-                        appId: "1:711107016273:web:c0680189aa61f6b9052a70"
-                    };
-                    
-                    const app = initializeApp(firebaseConfig);
-                    const db = getFirestore(app);
-                    
-                    const annSnap = await getDoc(doc(db, "site", "announcement"));
-                    if (annSnap.exists()) {
-                        const data = annSnap.data();
-                        // Check for non-empty title and text (also handle empty strings)
-                        if (data.title && data.text && data.title.toString().trim() !== "" && data.text.toString().trim() !== "") {
-                            renderAnnouncement(data);
-                            // Push dashboard down
-                            const dash = document.getElementById("dashboard");
-                            if (dash) dash.style.marginTop = "60px";
-
-                            // Show notification
-                            const settings = JSON.parse(localStorage.getItem("notifSettings") || "{}");
-                            if (settings.announce) {
-                                showSiteNotification('📢 ' + data.title, data.text);
-                            }
-                        }
-                    }
-                } catch (e) { console.log("Announcement load skipped"); }
-            })();
-
-            window.addEventListener('storage', (event) => {
-                if (event.key !== 'siteAnnouncement') return;
-                const banner = document.getElementById('announcementBanner');
-                const dash = document.getElementById('dashboard');
-
-                if (!event.newValue) {
-                    if (banner) banner.classList.add('hidden');
-                    if (dash) dash.style.marginTop = '';
-                    return;
-                }
-
-                try {
-                    const data = JSON.parse(event.newValue);
-                    if (data && data.title && data.text) {
-                        renderAnnouncement(data);
-                        if (dash) dash.style.marginTop = '60px';
-                        const settings = JSON.parse(localStorage.getItem('notifSettings') || '{}');
-                        if (settings.announce) {
-                            showSiteNotification('📢 ' + data.title, data.text);
-                        }
-                    }
-                } catch (e) {
-                    console.log('Announcement storage event skipped');
-                }
-            });
-        </script>
-        <!--END OF ANNOUNCEMENT-->
-
-
-        <!-- IN-SITE NOTIFICATIONS -->
-        <div id="notification-container" style="position:fixed;top:20px;right:20px;z-index:10000;max-width:300px;"></div>
-
         <!-- ===================== BUTTON ===================== -->
-        <div class="settings-btn" onclick="openUI('settings')">⚙️ Menu</div>
+        <button class="settings-btn" type="button" onclick="openUI()" aria-label="Open Settings">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            <span>Settings</span>
+        </button>
 
         <!-- ===================== OVERLAY ===================== -->
         <div id="ui-overlay" class="hidden" onclick="if(event.target === this) closeUI()">
@@ -260,14 +122,6 @@
                     </div>
             </div>
 
-            <div class="settings-section">
-                <h3>Notifications</h3>
-                <p class="settings-description">Choose which updates appear in the hub.</p>
-                <label class="setting-option"><input type="checkbox" id="notif-poll" onchange="saveNotif('poll')"> Poll updates</label>
-                <label class="setting-option"><input type="checkbox" id="notif-announce" onchange="saveNotif('announce')"> Announcements</label>
-                <button class="settings-action" onclick="testNotifications()">Send a test notification</button>
-            </div>
-
             <div class="settings-section danger">
                 <h3>Reset Data</h3>
                 <button onclick="clearAllData()">
@@ -348,14 +202,42 @@
         }
 
         .settings-btn {
-        position: fixed;
-        top: 80px;
-        left: 20px;
-        background: rgba(255,255,255,0.08);
-        padding: 10px 16px;
-        border-radius: 20px;
-        cursor: pointer;
-        z-index: 999;
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 14px;
+            background: rgba(25,27,34,0.88);
+            color: #fff;
+            font: 600 14px/1 "Segoe UI", Arial, sans-serif;
+            cursor: pointer;
+            z-index: 999;
+            transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .settings-btn i {
+            font-size: 16px;
+            transition: transform 0.22s ease;
+        }
+
+        .settings-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(45,49,60,0.96);
+            border-color: rgba(255,255,255,0.28);
+        }
+
+        .settings-btn:hover i {
+            transform: rotate(30deg);
+        }
+
+        .settings-btn:focus-visible {
+            outline: 2px solid #4da3ff;
+            outline-offset: 3px;
         }
 
         #ui-overlay {
@@ -484,7 +366,6 @@
         function openUI() {
         document.getElementById("ui-overlay").classList.remove("hidden");
         stopThemeAnimation();
-        loadSettings();
         updateThemeButtons();
         }
 
@@ -499,32 +380,11 @@
 
         if (!confirmReset) return;
 
-        // Clear only YOUR app data (safer than localStorage.clear)
-        const keysToRemove = [
-            "notifSettings",
-            "siteTheme"
-        ];
-
-        keysToRemove.forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem("siteTheme");
 
         alert("✅ Data reset complete!");
 
         location.reload();
-        }
-
-        /* ===================== SETTINGS SAVE ===================== */
-        function saveNotif(type) {
-        const settings = JSON.parse(localStorage.getItem("notifSettings") || "{}");
-        settings[type] = document.getElementById("notif-" + type).checked;
-        localStorage.setItem("notifSettings", JSON.stringify(settings));
-        }
-
-        /* ===================== SETTINGS LOAD ===================== */
-        function loadSettings() {
-        const settings = JSON.parse(localStorage.getItem("notifSettings") || "{}");
-
-        document.getElementById("notif-poll").checked = settings.poll ?? true;
-        document.getElementById("notif-announce").checked = settings.announce ?? true;
         }
 
         /* ===================== UPDATE THEME BUTTONS ===================== */
@@ -927,96 +787,8 @@
         return a + (b - a) * t;
         }
 
-        /* ===================== TEST NOTIFICATIONS ===================== */
-        function testNotifications() {
-        showSiteNotification('Test Notification', 'This is a test in-site notification from Snoopy\'s Hub!');
-        }
-
-        /* ===================== SHOW SITE NOTIFICATION ===================== */
-        function showSiteNotification(title, body, duration = 5000) {
-        const container = document.getElementById('notification-container');
-        if (!container) return;
-
-        const notif = document.createElement('div');
-        notif.className = 'site-notification';
-        notif.style.padding = '16px 20px';
-        notif.style.borderRadius = '14px';
-        notif.style.cursor = 'pointer';
-        notif.style.marginBottom = '12px';
-        notif.style.position = 'relative';
-        notif.style.overflow = 'hidden';
-        notif.style.border = '1px solid';
-        notif.style.backdropFilter = 'blur(10px)';
-        notif.style.minWidth = '280px';
-
-        notif.innerHTML = `
-            <div style="font-weight:bold;font-size:15px;margin-bottom:6px;">${title}</div>
-            <div style="font-size:13px;line-height:1.4;opacity:0.9;">${body}</div>
-            <div class="notif-progress" style="position:absolute;bottom:0;left:0;height:3px;width:100%;"></div>
-        `;
-
-        // Get progress bar element
-        const progressBar = notif.querySelector('.notif-progress');
-
-        // Theme matching
-        const theme = localStorage.getItem('siteTheme') || 'dark';
-        
-        if (theme === 'light') {
-            notif.style.background = 'rgba(240,245,255,0.98)';
-            notif.style.color = '#1a1a1a';
-            notif.style.boxShadow = '0 8px 32px rgba(0,0,0,0.15)';
-            notif.style.borderColor = 'rgba(77,163,255,0.3)';
-            if (progressBar) progressBar.style.background = 'linear-gradient(90deg, #4da3ff, #2563eb)';
-        } else if (theme === 'neon') {
-            notif.style.background = 'rgba(30,10,50,0.98)';
-            notif.style.color = '#fff';
-            notif.style.boxShadow = '0 0 32px rgba(255,0,255,0.3), inset 0 0 32px rgba(255,0,255,0.1)';
-            notif.style.borderColor = 'rgba(255,0,255,0.5)';
-            if (progressBar) progressBar.style.background = 'linear-gradient(90deg, #ff00ff, #00ffff)';
-        } else {
-            notif.style.background = 'rgba(20,20,30,0.98)';
-            notif.style.color = '#fff';
-            notif.style.boxShadow = '0 8px 32px rgba(0,0,0,0.4)';
-            notif.style.borderColor = 'rgba(77,163,255,0.3)';
-            if (progressBar) progressBar.style.background = 'linear-gradient(90deg, #4da3ff, #7dd3fc)';
-        }
-        
-        if (progressBar) {
-            progressBar.style.transition = `width ${duration}ms linear`;
-            setTimeout(() => {
-                progressBar.style.width = '0%';
-            }, 10);
-        }
-
-        container.appendChild(notif);
-
-        // Auto-hide with animation
-        const timer = setTimeout(() => {
-            if (notif.parentNode) {
-                notif.classList.add('removing');
-                setTimeout(() => {
-                    if (notif.parentNode) {
-                        notif.remove();
-                    }
-                }, 300);
-            }
-        }, duration);
-
-        // Click to dismiss
-        notif.onclick = () => {
-            clearTimeout(timer);
-            notif.classList.add('removing');
-            setTimeout(() => {
-                if (notif.parentNode) {
-                    notif.remove();
-                }
-            }, 300);
-        };
-        }
-
         /* ===================== INIT ===================== */
         window.addEventListener("load", () => {
-        loadSettings();
         loadTheme();
         updateThemeButtons();
         });
@@ -1042,6 +814,7 @@
 
             const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
             const db = getFirestore(app);
+            const pollSettingsRef = doc(db, "site", "announcement");
 
             const container = document.getElementById("pollsContainer");
             const polls = new Map();
@@ -1118,7 +891,7 @@
                 container.style.display = "flex";
             });
 
-            onSnapshot(doc(db, "site", "announcement"), (snap) => {
+            onSnapshot(pollSettingsRef, (snap) => {
                 activePollId = snap.exists() ? (snap.data().activePollId || null) : null;
                 renderPoll();
             }, (error) => {
@@ -1673,36 +1446,6 @@
             color: #eef7ff;
         }
 
-        /* ===================== NOTIFICATION ANIMATIONS ===================== */
-        @keyframes slideInRight {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes slideOutRight {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-        }
-
-        .site-notification {
-            animation: slideInRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        .site-notification.removing {
-            animation: slideOutRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
         </style>
         
         <script>

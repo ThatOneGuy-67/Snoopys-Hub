@@ -13,7 +13,6 @@
       if (theme === 'winter') document.documentElement.classList.add('theme-winter');
     })();
   </script>
-  <script src="../notification-helper.js"></script>
   <title>Admin Panel</title>
 
   <style>
@@ -70,29 +69,6 @@
       display: none;
     }
 
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 15px;
-      max-width: 500px;
-      margin: 0 auto;
-    }
-    .stat-card {
-      background: rgba(0,0,0,0.3);
-      padding: 20px;
-      border-radius: 10px;
-    }
-    .stat-number {
-      font-size: 32px;
-      font-weight: bold;
-      color: #4da3ff;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: #aaa;
-      margin-top: 5px;
-    }
   </style>
 </head>
 
@@ -117,8 +93,6 @@
   <!-- Tab Navigation -->
   <div class="admin-tabs">
     <button class="tab-btn active" onclick="showTab('polls')">🗳 Polls</button>
-    <button class="tab-btn" onclick="showTab('announcements')">📢 Announcements</button>
-    <button class="tab-btn" onclick="showTab('analytics')">📊 Analytics</button>
     <button class="tab-btn" onclick="showTab('backup')">💾 Backup</button>
   </div>
 
@@ -158,43 +132,6 @@
     </div>
     
     <div id="pollStatus" style="margin-top: 10px; color: #aaa; font-size: 12px;"></div>
-  </div>
-
-  <!-- Announcements Tab -->
-  <div id="announcements" class="tab-content hidden">
-    <h3>📢 Site Announcements</h3>
-    <input id="announcementTitle" placeholder="Announcement Title" />
-    <textarea id="announcementText" placeholder="Announcement message..." style="width:240px;height:80px;padding:10px;margin:6px;border-radius:8px;border:none;resize:none;"></textarea>
-    <input id="announcementButtonText" placeholder="Button text (optional)" />
-    <input id="announcementButtonUrl" type="url" placeholder="Button link (https://...) (optional)" />
-    <br>
-    <button onclick="postAnnouncement()">Post Announcement</button>
-    <button onclick="clearAnnouncement()" style="background:#ff4d4d;">Clear Announcement</button>
-    <p id="announcementStatus"></p>
-  </div>
-
-  <!-- Analytics Tab -->
-  <div id="analytics" class="tab-content hidden">
-    <h3>📊 Site Analytics</h3>
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-number" id="statUsers">-</div>
-        <div class="stat-label">Total Users</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" id="statPollVotes">-</div>
-        <div class="stat-label">Total Votes</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" id="statChats">-</div>
-        <div class="stat-label">Chat Messages</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" id="statLastReset">-</div>
-        <div class="stat-label">Last Poll Reset</div>
-      </div>
-    </div>
-    <button onclick="loadAnalytics()" style="margin-top:15px;">🔄 Refresh Stats</button>
   </div>
 
   <!-- Backup Tab -->
@@ -243,6 +180,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const pollSettingsRef = doc(db, "site", "announcement");
 
 // 🔐 LOGIN
 window.login = function () {
@@ -328,9 +266,9 @@ window.loadPollList = async function () {
 // 🎯 LOAD ACTIVE POLL
 window.loadActivePoll = async function () {
   try {
-    const annSnap = await getDoc(doc(db, "site", "announcement"));
-    if (annSnap.exists()) {
-      const data = annSnap.data();
+    const settingsSnap = await getDoc(pollSettingsRef);
+    if (settingsSnap.exists()) {
+      const data = settingsSnap.data();
       const activePollId = data.activePollId;
       document.getElementById("activePollSelector").value = activePollId || "";
       const displayText = activePollId === "none" ? "No poll (hidden)" : (activePollId || 'None');
@@ -364,8 +302,8 @@ window.setActivePoll = async function () {
   }
   
   try {
-    // Store active poll in the announcement document to avoid permissions issues
-    await setDoc(doc(db, "site", "announcement"), {
+    // The existing site settings document stores the active poll selection.
+    await setDoc(pollSettingsRef, {
       activePollId: activePollId,
       activePollSetAt: new Date().toISOString(),
       activePollSetBy: user.email
@@ -373,12 +311,6 @@ window.setActivePoll = async function () {
     
     const displayText = activePollId === "none" ? "No poll (hidden)" : activePollId;
     document.getElementById("activePollStatus").innerText = `✅ Active poll set to: ${displayText}`;
-    
-    // Notify main site to update
-    localStorage.setItem('activePollUpdate', JSON.stringify({
-      pollId: activePollId,
-      time: Date.now()
-    }));
     
   } catch (err) {
     console.error("Set active poll error:", err);
@@ -443,12 +375,6 @@ window.createPoll = async function () {
       A: 0,
       B: 0
     }, { merge: true });
-
-    localStorage.setItem('pollUpdate', JSON.stringify({
-      message: `Poll '${pollName}' has been created or updated.`,
-      poll: pollName,
-      time: Date.now()
-    }));
 
     document.getElementById("pollStatus").innerText = `✅ Poll '${pollName}' saved!`;
     
@@ -515,12 +441,6 @@ window.resetPoll = async function () {
       lastReset: Date.now()
     });
 
-    localStorage.setItem('pollUpdate', JSON.stringify({
-      message: `Poll '${pollName}' votes were reset.`,
-      poll: pollName,
-      time: Date.now()
-    }));
-
     document.getElementById("pollStatus").innerText = `✅ Poll '${pollName}' votes reset!`;
     
     setTimeout(() => {
@@ -543,113 +463,6 @@ window.showTab = function(tabId) {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
   event.target.classList.add('active');
   
-  // Load analytics if that tab
-  if (tabId === 'analytics') loadAnalytics();
-};
-
-// 📢 ANNOUNCEMENTS
-
-window.postAnnouncement = async function() {
-  const title = document.getElementById("announcementTitle").value.trim();
-  const text = document.getElementById("announcementText").value.trim();
-  const buttonText = document.getElementById("announcementButtonText").value.trim();
-  const buttonUrl = document.getElementById("announcementButtonUrl").value.trim();
-  
-  if (!title || !text) {
-    document.getElementById("announcementStatus").innerText = "Please fill in all fields";
-    return;
-  }
-
-  if (buttonUrl) {
-    try {
-      const parsedUrl = new URL(buttonUrl);
-      if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error();
-    } catch {
-      document.getElementById("announcementStatus").innerText = "Button link must be a valid http or https URL";
-      return;
-    }
-  }
-  
-  document.getElementById("announcementStatus").innerText = "⏳ Posting...";
-  
-  try {
-    const postedAt = Date.now();
-    const announcement = { title, text, buttonText, buttonUrl, postedAt };
-    console.log("Posting announcement:", announcement);
-    await setDoc(doc(db, "site", "announcement"), {
-      ...announcement
-    }, { merge: true });
-    
-    localStorage.setItem('siteAnnouncement', JSON.stringify(announcement));
-
-    console.log("Announcement posted successfully!");
-    document.getElementById("announcementStatus").innerText = "✅ Announcement posted!";
-    document.getElementById("announcementTitle").value = "";
-    document.getElementById("announcementText").value = "";
-    document.getElementById("announcementButtonText").value = "";
-    document.getElementById("announcementButtonUrl").value = "";
-  } catch (err) {
-    console.error("Announcement error:", err);
-    document.getElementById("announcementStatus").innerText = "❌ Failed: " + err.message;
-  }
-};
-
-window.clearAnnouncement = async function() {
-  if (!confirm("Clear the current announcement?")) return;
-  
-  try {
-    // Use deleteDoc instead of setting null values
-    const { deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
-    await deleteDoc(doc(db, "site", "announcement"));
-    localStorage.removeItem('siteAnnouncement');
-    
-    document.getElementById("announcementStatus").innerText = "✅ Announcement cleared";
-  } catch (err) {
-    // If delete fails, try setting empty values
-    try {
-      await setDoc(doc(db, "site", "announcement"), {
-        title: "",
-        text: "",
-        postedAt: 0
-      }, { merge: true });
-      localStorage.removeItem('siteAnnouncement');
-      document.getElementById("announcementStatus").innerText = "✅ Announcement cleared";
-    } catch (err2) {
-      document.getElementById("announcementStatus").innerText = "❌ Failed: " + err2.message;
-    }
-  }
-};
-
-// 📊 ANALYTICS
-window.loadAnalytics = async function() {
-  try {
-    // Get poll data
-    const pollSnap = await getDoc(doc(db, "polls", "main"));
-    if (pollSnap.exists()) {
-      const pollData = pollSnap.data();
-      const totalVotes = (pollData.A || 0) + (pollData.B || 0);
-      document.getElementById("statPollVotes").innerText = totalVotes;
-      
-      if (pollData.lastReset) {
-        const date = new Date(pollData.lastReset);
-        document.getElementById("statLastReset").innerText = date.toLocaleDateString();
-      } else {
-        document.getElementById("statLastReset").innerText = "Never";
-      }
-    } else {
-      document.getElementById("statPollVotes").innerText = "0";
-      document.getElementById("statLastReset").innerText = "N/A";
-    }
-    
-    // Chat and Users - not available (external chat)
-    document.getElementById("statChats").innerText = "N/A";
-    document.getElementById("statUsers").innerText = "N/A";
-    
-  } catch (err) {
-    console.error("Analytics error:", err);
-    document.getElementById("statPollVotes").innerText = "Error";
-    document.getElementById("statLastReset").innerText = "Error";
-  }
 };
 
 // 💾 DATA EXPORT
@@ -661,9 +474,11 @@ window.exportData = async function() {
     const pollSnap = await getDoc(doc(db, "polls", "main"));
     if (pollSnap.exists()) data.poll = pollSnap.data();
     
-    // Export announcement
-    const annSnap = await getDoc(doc(db, "site", "announcement"));
-    if (annSnap.exists()) data.announcement = annSnap.data();
+    // Preserve the active poll selection alongside poll data.
+    const settingsSnap = await getDoc(pollSettingsRef);
+    if (settingsSnap.exists() && settingsSnap.data().activePollId) {
+      data.activePollId = settingsSnap.data().activePollId;
+    }
     
     // Create and download JSON file
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -696,8 +511,8 @@ window.handleImport = async function(input) {
     if (data.poll) {
       await setDoc(doc(db, "polls", "main"), data.poll, { merge: true });
     }
-    if (data.announcement) {
-      await setDoc(doc(db, "site", "announcement"), data.announcement, { merge: true });
+    if (data.activePollId !== undefined) {
+      await setDoc(pollSettingsRef, { activePollId: data.activePollId }, { merge: true });
     }
     
     document.getElementById("backupStatus").innerText = "✅ Data imported!";
