@@ -169,49 +169,38 @@
         <!-- ===================== OVERLAY ===================== -->
         <div id="ui-overlay" class="hidden" onclick="if(event.target === this) closeUI()">
 
-        <div id="ui-card" onclick="event.stopPropagation()">
+        <div id="ui-card" role="dialog" aria-modal="true" aria-labelledby="settings-title" onclick="event.stopPropagation()">
 
             <!-- TOP BAR -->
             <div class="ui-topbar">
-            <div class="ui-title">Snoopy’s Hub</div>
+            <div id="settings-title" class="ui-title">Settings</div>
             <button id="ui-close" onclick="closeUI()">✕</button>
             </div>
 
             <!-- TABS -->
-            <div class="ui-tabs">
-            <button onclick="switchTab('settings')">⚙️ Settings</button>
-            <button onclick="switchTab('badges')">🏆 Achievements</button>
-            </div>
-
-            <!-- SETTINGS TAB -->
             <div id="tab-settings" class="ui-tab">
 
                 <div class="settings-section">
-                    <h3>Theme</h3>
+                    <h3>Appearance</h3>
+                    <p class="settings-description">Choose a look for your hub.</p>
                 
                     <div class="theme-grid">
                 
                         <button id="theme-dark" class="theme-preview"
                             onclick="setTheme('dark')"
-                            style="background:
-                            linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
-                            url('https://i.pinimg.com/originals/11/cf/ee/11cfeef9eaa56c71a6eeb9933f933492.gif');">
+                            style="background:linear-gradient(135deg, #131923, #48536a);">
                             <span>Default</span>
                         </button>
                 
                         <button id="theme-light" class="theme-preview"
                             onclick="setTheme('light')"
-                            style="background:
-                            linear-gradient(rgba(255,255,255,0.25), rgba(255,255,255,0.25)),
-                            url('https://i.pinimg.com/originals/11/cf/ee/11cfeef9eaa56c71a6eeb9933f933492.gif');">
+                            style="background:linear-gradient(135deg, #edf3fa, #a8c4e5);">
                             <span>Light</span>
                         </button>
                 
                         <button id="theme-neon" class="theme-preview"
                             onclick="setTheme('neon')"
-                            style="background:
-                            linear-gradient(rgba(40,0,60,0.45), rgba(40,0,60,0.45)),
-                            url('https://i.pinimg.com/originals/11/cf/ee/11cfeef9eaa56c71a6eeb9933f933492.gif');">
+                            style="background:linear-gradient(135deg, #27103f, #c026d3);">
                             <span>Neon</span>
                         </button>
     
@@ -222,49 +211,49 @@
                 
                         <button id="theme-andrew" class="theme-preview"
                             onclick="setTheme('andrew')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/andrew-nussbaum.jpg');">
+                            data-preview="andrew-nussbaum.jpg">
                             <span>Neon Skyline</span>
                         </button>
                 
                         <button id="theme-dan" class="theme-preview"
                             onclick="setTheme('dan')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/dan-otis.jpg');">
+                            data-preview="dan-otis.jpg">
                             <span>Misty Wilderness</span>
                         </button>
                 
                         <button id="theme-emma" class="theme-preview"
                             onclick="setTheme('emma')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/emma-francis.jpg');">
+                            data-preview="emma-francis.jpg">
                             <span>Soft Bloom</span>
                         </button>
                 
                         <button id="theme-johannes" class="theme-preview"
                             onclick="setTheme('johannes')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/johannes-plenio.jpg');">
+                            data-preview="johannes-plenio.jpg">
                             <span>Mountain Glow</span>
                         </button>
                 
                         <button id="theme-kalen" class="theme-preview"
                             onclick="setTheme('kalen')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/kalen-emsley.jpg');">
+                            data-preview="kalen-emsley.jpg">
                             <span>Golden Horizon</span>
                         </button>
                 
                         <button id="theme-luca" class="theme-preview"
                             onclick="setTheme('luca')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/luca-micheli.jpg');">
+                            data-preview="luca-micheli.jpg">
                             <span>Ocean Dream</span>
                         </button>
                 
                         <button id="theme-manuel" class="theme-preview"
                             onclick="setTheme('manuel')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/manuel-cosentino.jpg');">
+                            data-preview="manuel-cosentino.jpg">
                             <span>Midnight Drive</span>
                         </button>
                 
                         <button id="theme-stefan" class="theme-preview"
                             onclick="setTheme('stefan')"
-                            style="background-image:url('https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/stefan-stefancik.jpg');">
+                            data-preview="stefan-stefancik.jpg">
                             <span>Silent Fog</span>
                         </button>
                 
@@ -272,47 +261,20 @@
             </div>
 
             <div class="settings-section">
-                <h3>🔔 Notifications</h3>
-                <label><input type="checkbox" id="notif-poll" onchange="saveNotif('poll')"> Polls</label><br>
-                <label><input type="checkbox" id="notif-announce" onchange="saveNotif('announce')"> Announcements</label><br>
-                <label><input type="checkbox" id="notif-badge" onchange="saveNotif('badge')"> Badges</label>
-                <br><br>
-                <button onclick="testNotifications()" style="
-                    width: 100%;
-                    padding: 8px;
-                    border-radius: 8px;
-                    border: none;
-                    background: rgba(255,255,255,0.1);
-                    color: white;
-                    cursor: pointer;
-                    margin-top: 10px;
-                ">
-                    Test Notifications
-                </button>
+                <h3>Notifications</h3>
+                <p class="settings-description">Choose which updates appear in the hub.</p>
+                <label class="setting-option"><input type="checkbox" id="notif-poll" onchange="saveNotif('poll')"> Poll updates</label>
+                <label class="setting-option"><input type="checkbox" id="notif-announce" onchange="saveNotif('announce')"> Announcements</label>
+                <button class="settings-action" onclick="testNotifications()">Send a test notification</button>
             </div>
 
             <div class="settings-section danger">
                 <h3>Reset Data</h3>
-                <button onclick="clearAllData()" style="
-                    width: 100%;
-                    padding: 10px;
-                    border-radius: 10px;
-                    border: none;
-                    background: rgba(255,80,80,0.2);
-                    color: white;
-                    cursor: pointer;
-                    transition: 0.2s;
-                ">
+                <button onclick="clearAllData()">
                     Reset Data
                 </button>
             </div>
 
-            </div>
-
-            <!-- BADGES TAB -->
-            <div id="tab-badges" class="ui-tab hidden">
-            <p id="badge-progress"></p>
-            <div id="badges-grid"></div>
             </div>
 
         </div>
@@ -323,21 +285,43 @@
 
         .theme-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 12px;
-            margin-top: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .theme-grid button {
+            min-height: 82px;
+            padding: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.07);
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .theme-grid button:hover {
+            background-color: rgba(255,255,255,0.13);
+            border-color: rgba(255,255,255,0.24);
+        }
+
+        .theme-grid button.active {
+            border-color: var(--accent, #4da3ff);
+            box-shadow: 0 0 0 2px rgba(77,163,255,0.18);
         }
         
         .theme-preview {
             position: relative;
-            height: 90px;
-            border-radius: 14px;
+            height: 82px;
+            border-radius: 12px;
             overflow: hidden;
-            border: 2px solid transparent;
-            background-size: cover !important;
-            background-position: center !important;
+            border: 1px solid rgba(255,255,255,0.12);
+            background-size: cover;
+            background-position: center;
             cursor: pointer;
-            transition: 0.25s ease;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
             padding: 0;
         }
         
@@ -346,8 +330,8 @@
         }
         
         .theme-preview.active {
-            border: 2px solid var(--accent);
-            box-shadow: 0 0 14px var(--accent);
+            border: 2px solid var(--accent, #4da3ff);
+            box-shadow: 0 0 0 2px rgba(77,163,255,0.18);
         }
         
         .theme-preview span {
@@ -385,13 +369,15 @@
         }
 
         #ui-card {
-        width: 420px;
-        max-height: 80vh;
+        width: min(520px, calc(100vw - 32px));
+        max-height: min(82vh, 760px);
         overflow-y: auto;
-        background: rgba(25,25,25,0.95);
-        border-radius: 18px;
-        padding: 20px;
+        background: rgba(25,27,34,0.97);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        padding: 24px;
         color: white;
+        box-shadow: 0 24px 80px rgba(0,0,0,0.38);
         }
 
         .hidden { display: none !important; }
@@ -421,59 +407,72 @@
         cursor: pointer;
         }
 
-        .ui-tabs {
+        .ui-title {
+        font-size: 20px;
+        font-weight: 700;
+        }
+
+        .settings-section {
+        padding: 18px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .settings-section:last-child {
+        border-bottom: 0;
+        }
+
+        .settings-section h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+        }
+
+        .settings-description {
+        margin: 6px 0 0;
+        color: rgba(255,255,255,0.62);
+        font-size: 13px;
+        }
+
+        .setting-option {
         display: flex;
-        gap: 8px;
-        margin-bottom: 10px;
-        }
-
-        .ui-tabs button {
-        flex: 1;
-        padding: 8px;
-        border: none;
-        border-radius: 10px;
-        background: rgba(255,255,255,0.08);
-        color: white;
-        cursor: pointer;
-        }
-
-        .settings-section button {
-        margin: 4px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        border: none;
-        background: rgba(255,255,255,0.1);
-        color: white;
-        cursor: pointer;
-        }
-
-        .settings-section button:hover {
-        background: rgba(255,255,255,0.2);
-        }
-
-        .settings-section button.active {
-        background: var(--accent);
-        color: white;
-        }
-
-        /* BADGES */
-        #badges-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        align-items: center;
         gap: 10px;
+        margin-top: 14px;
+        font-size: 14px;
+        cursor: pointer;
         }
 
-        .badge {
-        text-align: center;
-        padding: 10px;
-        border-radius: 12px;
-        background: rgba(255,255,255,0.05);
-        opacity: 0.4;
+        .setting-option input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent, #4da3ff);
         }
 
-        .badge.unlocked {
-        opacity: 1;
-        background: rgba(255,215,0,0.15);
+        .settings-action,
+        .settings-section.danger button {
+        width: 100%;
+        margin: 14px 0 0;
+        padding: 10px 12px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        background: rgba(255,255,255,0.07);
+        color: inherit;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .settings-action:hover {
+        background: rgba(255,255,255,0.12);
+        border-color: rgba(255,255,255,0.22);
+        }
+
+        .settings-section.danger button {
+        border-color: rgba(255,100,100,0.22);
+        background: rgba(255,80,80,0.1);
+        }
+
+        .settings-section.danger button:hover {
+        background: rgba(255,80,80,0.18);
         }
 
         </style>
@@ -482,45 +481,29 @@
         <script>
 
         /* ===================== UI ===================== */
-        function openUI(tab="settings") {
+        function openUI() {
         document.getElementById("ui-overlay").classList.remove("hidden");
-        switchTab(tab);
+        stopThemeAnimation();
+        loadSettings();
+        updateThemeButtons();
         }
 
         function closeUI() {
         document.getElementById("ui-overlay").classList.add("hidden");
-        }
-
-        function switchTab(tab) {
-        document.getElementById("tab-settings").classList.add("hidden");
-        document.getElementById("tab-badges").classList.add("hidden");
-
-        const el = document.getElementById("tab-" + tab);
-        if (el) el.classList.remove("hidden");
-
-        if (tab === "badges") showBadges();
-        if (tab === "settings") updateThemeButtons();
+        startThemeAnimation();
         }
 
         /* ===================== RESET DATA ===================== */
         function clearAllData() {
-        const confirmReset = confirm("⚠️ This will reset EVERYTHING (settings, badges, progress). Continue?");
+        const confirmReset = confirm("This will reset your saved settings and theme. Continue?");
 
         if (!confirmReset) return;
 
         // Clear only YOUR app data (safer than localStorage.clear)
         const keysToRemove = [
             "notifSettings",
-            "siteTheme",
-            "unlockedBadges"
+            "siteTheme"
         ];
-
-        // Remove visit data for all badges
-        const badges = ["home","games","music","ghost","locked"];
-
-        badges.forEach(id => {
-            localStorage.removeItem("visit_" + id);
-        });
 
         keysToRemove.forEach(k => localStorage.removeItem(k));
 
@@ -542,7 +525,6 @@
 
         document.getElementById("notif-poll").checked = settings.poll ?? true;
         document.getElementById("notif-announce").checked = settings.announce ?? true;
-        document.getElementById("notif-badge").checked = settings.badge ?? true;
         }
 
         /* ===================== UPDATE THEME BUTTONS ===================== */
@@ -582,7 +564,7 @@
     
         document.body.style.color = theme.text;
     
-        const bgUrl = preloadedThemes[themeKey]?.src || (BG_BASE + theme.file);
+        const bgUrl = BG_BASE + theme.file;
         
         document.querySelector(".body").style.transition = "background 0.5s ease";
         
@@ -597,7 +579,7 @@
     
         document.querySelectorAll(".panel, .footer, #ui-card").forEach(el => {
             el.style.background = "rgba(15,15,20,0.55)";
-            el.style.backdropFilter = "blur(12px)";
+            if (el.id !== "ui-card") el.style.backdropFilter = "blur(12px)";
             el.style.color = theme.text;
             el.style.border = `1px solid ${theme.accent}33`;
         });
@@ -614,9 +596,11 @@
         }
     
         themeSeason = null;
+        stopThemeAnimation();
     
-        if (themeCanvas) {
+        if (themeCanvas && themeCtx) {
             themeCanvas.style.display = "none";
+            themeCtx.clearRect(0, 0, themeCanvas.width, themeCanvas.height);
         }
     }
     
@@ -637,6 +621,7 @@
     
         document.querySelectorAll(".panel, .footer, #ui-card").forEach(el => {
             el.style.background = "";
+            el.style.backdropFilter = "";
             el.style.color = "";
             el.style.border = "";
         });
@@ -680,18 +665,24 @@
 
 
         const BG_BASE = "https://cdn.jsdelivr.net/gh/ThatOneGuy-67/Snoopys-Hub@main/BG%20Pics/";
-
-            const preloadedThemes = {};
-            
-            function preloadThemeImages() {
-                Object.entries(imageThemes).forEach(([key, theme]) => {
-                    const img = new Image();
-                    img.src = BG_BASE + theme.file;
-                    preloadedThemes[key] = img;
+        const themePreviewObserver = "IntersectionObserver" in window
+            ? new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.style.backgroundImage = `url("${BG_BASE + entry.target.dataset.preview}")`;
+                    themePreviewObserver.unobserve(entry.target);
                 });
+            }, { root: document.getElementById("ui-card"), rootMargin: "60px" })
+            : null;
+
+        document.querySelectorAll(".theme-preview[data-preview]").forEach(button => {
+            if (themePreviewObserver) {
+                themePreviewObserver.observe(button);
+            } else {
+                button.style.backgroundImage = `url("${BG_BASE + button.dataset.preview}")`;
             }
-            
-            window.addEventListener("load", preloadThemeImages);
+        });
+
         const imageThemes = {
             andrew: {
                 name: "🌌 Neon Skyline",
@@ -758,6 +749,7 @@
         let themeItems = [];
         let themeStars = [];
         let themeTime = 0;
+        let themeFrame = null;
         const themeItemCount = 120;
 
         function resizeThemeCanvas() {
@@ -817,22 +809,39 @@
         themeCtx.restore();
         }
 
+        function startThemeAnimation() {
+        if (themeSeason && themeFrame === null) {
+            themeFrame = requestAnimationFrame(drawThemeBg);
+        }
+        }
+
+        function stopThemeAnimation() {
+        if (themeFrame !== null) {
+            cancelAnimationFrame(themeFrame);
+            themeFrame = null;
+        }
+        }
+
         function setThemeBackground(theme) {
         if (!themeCanvas || !themeCtx) return;
         if (["spring","summer","autumn","winter"].includes(theme)) {
             themeSeason = theme;
             themeCanvas.style.display = "block";
             createThemeItems(theme);
+            if (document.getElementById("ui-overlay").classList.contains("hidden")) {
+                startThemeAnimation();
+            }
         } else {
             themeSeason = null;
             themeCanvas.style.display = "none";
             themeCtx.clearRect(0, 0, themeCanvas.width, themeCanvas.height);
+            stopThemeAnimation();
         }
         }
 
         function drawThemeBg() {
-        if (!themeCanvas || !themeCtx) {
-            requestAnimationFrame(drawThemeBg);
+        if (!themeCanvas || !themeCtx || !themeSeason) {
+            themeFrame = null;
             return;
         }
 
@@ -911,10 +920,8 @@
             });
         }
 
-        requestAnimationFrame(drawThemeBg);
+        themeFrame = requestAnimationFrame(drawThemeBg);
         }
-
-        drawThemeBg();
 
         function lerp(a, b, t) {
         return a + (b - a) * t;
@@ -1006,102 +1013,6 @@
             }, 300);
         };
         }
-
-        /* ===================== BADGES DATA ===================== */
-        const badges = [
-        { id:"home", icon:"🏠", name:"Home Sweet Home", req:3 },
-        { id:"games", icon:"🎮", name:"Gamer", req:5 },
-        { id:"music", icon:"🎵", name:"Music Lover", req:7 },
-        { id:"ghost", icon:"👻", name:"???", req:10, secret:true },
-        { id:"locked", icon:"🔒", name:"Unknown", req:12, secret:true }
-        ];
-
-        const messages = {
-        badge: [
-          "🏆 Achievement unlocked… you’re kinda cracked",
-          "🔥 New badge earned. Keep going.",
-          "👀 You just found something interesting...",
-          "💀 That was faster than expected...",
-          "✨ Progress saved. You’re leveling up"
-        ],
-        poll: [
-          "🗳️ New poll dropped… don’t mess it up",
-          "👀 Go vote. Yes, you.",
-          "📊 Your opinion is needed (kinda)",
-          "🤨 Time to choose wisely..."
-        ],
-        announce: [
-          "🚀 New update just dropped",
-          "🔥 Something new is live",
-          "⚡ Fresh content just landed",
-          "🧪 New feature unlocked"
-        ],
-        secret: [
-          "👻 ??? you weren’t supposed to find this...",
-          "🕵️ You found a hidden one...",
-          "🔐 This wasn’t meant for everyone",
-          "👁️ We see you..."
-        ]
-        };
-
-        function randomMessage(type) {
-        const list = messages[type] || [];
-        return list.length ? list[Math.floor(Math.random() * list.length)] : "";
-        }
-
-        /* ===================== TRACK VISITS ===================== */
-        function trackVisit(page) {
-        let v = parseInt(localStorage.getItem("visit_" + page) || "0") + 1;
-        localStorage.setItem("visit_" + page, v);
-
-        const unlocked = JSON.parse(localStorage.getItem("unlockedBadges") || "[]");
-        const badge = badges.find(b => b.id === page);
-
-        if (!badge) return;
-
-        if (v >= badge.req && !unlocked.includes(page)) {
-            unlocked.push(page);
-            localStorage.setItem("unlockedBadges", JSON.stringify(unlocked));
-
-            // Show notification if enabled
-            const settings = JSON.parse(localStorage.getItem("notifSettings") || "{}");
-            if (settings.badge) {
-                showSiteNotification('🏆 Achievement Unlocked!', `You unlocked "${badge.name}"!`);
-            }
-        }
-        }
-
-        /* ===================== SHOW BADGES (FIXED) ===================== */
-        function showBadges() {
-        const grid = document.getElementById("badges-grid");
-        const unlocked = JSON.parse(localStorage.getItem("unlockedBadges") || "[]");
-
-        grid.innerHTML = "";
-
-        badges.forEach(b => {
-            const v = parseInt(localStorage.getItem("visit_" + b.id) || "0");
-            const ok = unlocked.includes(b.id);
-
-            const el = document.createElement("div");
-            el.className = "badge" + (ok ? " unlocked" : "");
-
-            el.innerHTML = `
-            <div style="font-size:26px">${ok ? b.icon : "❓"}</div>
-            <div>${ok ? b.name : "???"}</div>
-            <small>${ok ? "✔ unlocked" : v + "/" + b.req}</small>
-            `;
-
-            grid.appendChild(el);
-        });
-
-        document.getElementById("badge-progress").innerText =
-            `${unlocked.length} / ${badges.length} unlocked`;
-        }
-
-        /* ===================== CROSS-PAGE NOTIFICATION SYSTEM ===================== */
-        window.triggerNotification = function(title, body, duration = 5000) {
-            showSiteNotification(title, body, duration);
-        };
 
         /* ===================== INIT ===================== */
         window.addEventListener("load", () => {
@@ -1257,7 +1168,7 @@
             <p style="text-align:center; line-height:1.6;">
             Welcome to Snoopy’s Hub.
             <br>
-            I'm going to be taking a break from Snoopy’s Hub/TOG for a while. I’m not sure when I’ll be back, so there’s no set return date right now
+            I'm going to be taking a break from Snoopy’s Hub/TOG's Web for a while. I’m not sure when I’ll be back, so there’s no set return date.
             <br>
             Made by ThatOneGuy.
             </p>
@@ -1903,7 +1814,6 @@
             };
         </script>
         <script>
-        trackVisit("home");
         </script>
     </body>
 </html>

@@ -285,22 +285,6 @@
 </head>
 <body>
 <script src="../notification-helper.js"></script>
-<script>
-// Track badge with visit counter
-(function() {
-  const page = 'links';
-  const visits = parseInt(localStorage.getItem('visit_' + page) || '0') + 1;
-  localStorage.setItem('visit_' + page, visits);
-  
-  const unlocked = JSON.parse(localStorage.getItem('unlockedBadges') || '[]');
-  const req = 3;
-  if (visits >= req && !unlocked.includes(page)) {
-    unlocked.push(page);
-    localStorage.setItem('unlockedBadges', JSON.stringify(unlocked));
-  }
-  localStorage.setItem('lastBadgeChecked', unlocked.length);
-})();
-</script>
   <h1 class="neon-title">LINKS</h1>
   <div class="subtitle">// idk</div>
 
@@ -362,7 +346,6 @@ white-space:nowrap;transition:.2s
   <a href="https://thatoneguy-67.github.io/Snoopys-Hub/Pages/Tools.html" data="Tools"><i class="fa-solid fa-wrench"></i></a>
 </div>
 <script>
-trackVisit("links");
 </script>
 </body>
 </html>

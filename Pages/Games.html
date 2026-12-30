@@ -16,32 +16,6 @@
 </head>
 <body style="margin:0">
 <script src="../notification-helper.js"></script>
-<script>
-// Track badge with visit counter and notifications
-(function() {
-  const page = 'games';
-  const visits = parseInt(localStorage.getItem('visit_' + page) || '0') + 1;
-  localStorage.setItem('visit_' + page, visits);
-  
-  const unlocked = JSON.parse(localStorage.getItem('unlockedBadges') || '[]');
-  const req = 5;
-  if (visits >= req && !unlocked.includes(page)) {
-    unlocked.push(page);
-    localStorage.setItem('unlockedBadges', JSON.stringify(unlocked));
-    const title = '🏆 Achievement Unlocked!';
-    const body = 'You unlocked "Gamer"!';
-    if (window.parent && window.parent.triggerNotification) {
-      window.parent.triggerNotification(title, body);
-    }
-    if (window.showSiteNotification) {
-      window.showSiteNotification(title, body);
-    }
-    localStorage.setItem('badgeNotification', JSON.stringify({ title, body, time: Date.now() }));
-  }
-  localStorage.setItem('lastBadgeChecked', unlocked.length);
-})();
-</script>
-
 <iframe
   src="https://thatoneguy-67.github.io/games//"
   style="width:100%;height:100vh;border:none;">
@@ -75,9 +49,6 @@ white-space:nowrap;transition:.2s
   <a href="https://thatoneguy-67.github.io/Snoopys-Hub/Pages/Spotify.html" data="Music"><i class="fa-solid fa-music"></i></a>
   <a href="https://thatoneguy-67.github.io/Snoopys-Hub/Pages/Tools.html" data="Tools"><i class="fa-solid fa-wrench"></i></a>
 </div>
-<script>
-trackVisit("games");
-</script>
 </body>
 </html>
 
